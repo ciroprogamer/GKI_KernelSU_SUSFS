@@ -79,9 +79,9 @@ on:
         type: boolean
         default: true
       use_nomount:
-        description: "NoMount"
+        description: "NoMount (built into the kernel, no LKM)"
         type: boolean
-        default: false
+        default: true
       use_bbg:
         description: "Baseband Guard"
         type: boolean
@@ -246,9 +246,9 @@ jobs:
 
           # Audited pins. Used only when commit_mode=verified.
           # Refreshed 2026-12-28 to each upstream branch tip.
-          # NoMount is deliberately NOT pinned: it is a module-side component
-          # with no kernel contract, so it always tracks the dev tip even in
-          # verified mode (see the nomount_commit emit below).
+          # NoMount is deliberately NOT pinned: it always tracks the dev tip,
+          # even in verified mode (see the nomount_commit emit below). That one
+          # commit is used for both the built-in driver and its metamodule.
           # KernelSU: official main tip (a3958a6a, 2026-12-28, "kernel: Preserve
           # original SELinux callbacks across hook rollback (#4141)").
           PIN_KERNELSU="a3958a6a5f0349feda5ee86e65cc95ad62e55f20"
@@ -309,7 +309,6 @@ jobs:
             fi
           }
 
-          # NoMount (pinned in verified mode, else dev tip)
           # NoMount always tracks the dev tip - never pinned, in either mode.
           emit nomount_commit "$(resolve_sha https://github.com/maxsteeel/nomount.git refs/heads/dev)"
 
@@ -571,8 +570,9 @@ jobs:
 
   build-nomount-module:
     needs: resolve-sources
-    # NoMount is opt-in: this job only builds the LKM metamodule when the
-    # dispatch explicitly enables use_nomount.
+    # The NoMount driver is built into the kernel. This job packages its
+    # userspace half (nm CLI, boot scripts, WebUI), which loads the rules into
+    # the driver at boot. It ships no .ko.
     if: ${{ !inputs.test_release_notes }}
     env:
       NOMOUNT_WANTED: ${{ inputs.use_nomount || false }}
@@ -595,7 +595,7 @@ jobs:
           echo "NoMount commit: ${COMMIT}"
           echo "commit=${COMMIT}" >> "$GITHUB_OUTPUT"
 
-      - name: Build NoMount metamodule (nm only, no .ko)
+      - name: Build NoMount metamodule (userspace only, no .ko)
         if: env.NOMOUNT_WANTED == 'true'
         id: buildmod
         uses: ./.github/actions/nomount-metamodule

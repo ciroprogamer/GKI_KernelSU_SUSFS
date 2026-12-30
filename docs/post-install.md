@@ -17,7 +17,7 @@ After flashing a Wild Kernels GKI kernel, do these checks in order.
 
 If you need to mount modules, install one:
 
-- [ ] [NoMount](https://github.com/maxsteeel/nomount) (Recommended) — `NoMount-metamodule-*commit*.zip` from [Releases](https://github.com/WildKernels/GKI_KernelSU_SUSFS/releases)
+- [ ] [NoMount](https://github.com/maxsteeel/nomount) (Recommended) — `NoMount-Metamodule-*.zip` from the same release as your kernel. The driver is built into the kernel, so boot the new kernel before installing it; the installer should report `NoMount is built into the kernel.`
 - [ ] [Mountify](https://github.com/backslashxx/mountify) — latest compatible module
 
 > [!NOTE]

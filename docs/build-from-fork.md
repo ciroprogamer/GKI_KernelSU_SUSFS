@@ -194,7 +194,7 @@ Common artifacts include:
 - `*-AnyKernel3` — kernel package contents.
 - `*-BuildInfo` — source and artifact provenance, including checksums.
 - Manager APK artifacts — install the manager matching the selected root flavor.
-- `NoMount-Metamodule` — optional mount metamodule when applicable.
+- `NoMount-Metamodule-*` — userspace half of the built-in NoMount driver (no `.ko`); install it to mount modules with NoMount.
 
 To download with GitHub CLI:
 
@@ -205,7 +205,7 @@ gh run download \
   -p '*-AnyKernel3' \
   -p '*-BuildInfo' \
   -p '*.apk' \
-  -p 'NoMount-Metamodule' \
+  -p 'NoMount-Metamodule-*' \
   -D ./artifacts
 ```
 

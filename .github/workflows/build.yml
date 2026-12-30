@@ -345,8 +345,15 @@ jobs:
           version: ${{ inputs.version }}
           kernel_version: ${{ inputs.kernel_version }}
 
-      # In-kernel NoMount integration is disabled: NoMount now ships only as
-      # the LKM/metamodule built by the build-nomount-module job.
+      # NoMount is compiled into the Image (CONFIG_NOMOUNT=y), never as an LKM.
+      # This step also exports NOMOUNT_COMMIT, which the build metadata requires.
+      - name: Integrate NoMount
+        if: contains(inputs.feature_set, 'NoMount') || inputs.feature_set == 'All'
+        uses: ./.github/actions/nomount
+        with:
+          commit: ${{ inputs.nomount_commit }}
+          kernel_version: ${{ inputs.kernel_version }}
+
       - name: Apply Kernel Branding
         uses: ./.github/actions/apply-kernel-branding
         with:

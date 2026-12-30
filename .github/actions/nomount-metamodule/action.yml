@@ -1,5 +1,5 @@
 name: Build pinned NoMount metamodule
-description: Package a flashable NoMount LKM metamodule from the exact NoMount source SHA
+description: Package the userspace metamodule for the built-in NoMount driver (no .ko) from the exact NoMount source SHA
 inputs:
   commit:
     description: 'Full immutable NoMount commit SHA'
@@ -94,6 +94,20 @@ runs:
         install -m 0755 "$source_dir/bin/nm-arm64" "$module_dir/bin/nm-arm64"
         install -m 0755 "$source_dir/bin/nm-arm" "$module_dir/bin/nm-arm"
         sed -i "s/^versionCode=.*/versionCode=1/" "$module_dir/module.prop"
+
+        # The driver is built into our kernels, so drop the installer's LKM-only
+        # parts: there is no lkmloader to move, and the 6.18 KMI generation
+        # (kg5/kg6) only selects a .ko. That check runs before the built-in
+        # check and aborts the install when uname carries no generation, which
+        # is the case for our branded 6.18 kernels.
+        customize="$module_dir/customize.sh"
+        sed -i -e '/lkmloader-\$ARCH_BIN/d' -e '/^set_perm .*lkm\/lkmloader/d' \
+          -e 's/^if \[ "\$KVER" = "6\.18" \] && \[ "\$AKVER" = "android17" \]; then$/if false; then # built-in driver: no KMI match needed/' \
+          "$customize"
+        sh -n "$customize"
+        if ! grep -q '^if false; then # built-in driver' "$customize"; then
+          echo "::warning title=NoMount metamodule::the 6.18 KMI check in customize.sh changed upstream; installs may abort on android17-6.18" >&2
+        fi
         printf '%s\n' "$actual_commit" > "$module_dir/NOMOUNT_SOURCE_COMMIT"
         (
           cd "$module_dir"

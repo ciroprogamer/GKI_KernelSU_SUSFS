@@ -22,7 +22,8 @@ Generic kernels built on [Google's GKI sources](https://android.googlesource.com
 
 - **KernelSU / KernelSU-Next / BakaSU / FinaSU / Suki-SU Ultra / KowSU** — root implementations
 - **susfs4ksu** — root hiding (incl. Ptrace Leak Fix, Unicode Fix)
-- **NoMount / Mountify** — mount metamodules
+- **NoMount** — built into the kernel, with a matching metamodule
+- **Mountify** — alternative mount metamodule
 - **Baseband Guard** — partition protection
 - **Networking** — WireGuard, BBR, IPSet, CIFS
 - **TMPFS** — xattr / POSIX ACLs

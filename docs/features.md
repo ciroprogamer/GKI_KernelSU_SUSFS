@@ -33,7 +33,7 @@ Kernel-based su and root access management for Android.
 
 | Module | Description | Source |
 |--------|-------------|--------|
-| NoMount | Metamodule providing mount-related functionality alongside root implementations. | [maxsteeel/nomount](https://github.com/maxsteeel/nomount) |
+| NoMount | VFS path redirection driver built into the kernel (`CONFIG_NOMOUNT=y`, no LKM), controlled by its metamodule. | [maxsteeel/nomount](https://github.com/maxsteeel/nomount) |
 | Mountify | Globally mounted modules via OverlayFS. | [backslashxx/mountify](https://github.com/backslashxx/mountify) |
 
 > [!NOTE]
@@ -42,7 +42,7 @@ Kernel-based su and root access management for Android.
 <details>
 <summary>Which one should I use?</summary>
 
-- **NoMount** — recommended, bundled as `nomount-metamodule` in CI.
+- **NoMount** — recommended. The driver is already in the kernel; install the bundled `NoMount-Metamodule` zip to use it.
 - **Mountify** — alternative OverlayFS approach, not bundled — install latest compatible module manually.
 
 </details>

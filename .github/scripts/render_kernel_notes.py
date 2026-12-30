@@ -8,7 +8,7 @@ root = env("ROOT_FLAVOR","All")
 if root.lower().startswith("all"): root = "All"
 feats=[]
 if env("USE_SUSFS","true")=="true": feats.append("SUSFS")
-if env("USE_NOMOUNT","true")=="true": feats.append("NoMount (LKM)")
+if env("USE_NOMOUNT","true")=="true": feats.append("NoMount (built-in)")
 if env("USE_BBG","true")=="true": feats.append("Baseband Guard")
 if env("USE_DS","true")=="true": feats.append("DroidSpaces-OSS")
 if env("USE_NET","true")=="true": feats.append("Networking")
@@ -37,9 +37,10 @@ if _kbv.lower() == "all" or "6.18" in _kbv:
     lines.append("> [!WARNING]")
     lines.append("> **android17-6.18 is experimental and needs testing.** It builds and holds the stock ABI (9,829 symbols compared, 0 differ) and has been boot-verified on the Nothing Phone (2a) (A142) with its stock ROM, but it is the newest GKI branch we ship and the least exercised: SUSFS there is a 6.12 to 6.18 port rather than an upstream branch, DroidSpaces runs without SysV IPC, and root/SUSFS behaviour is not broadly verified; other devices need their own stock module signing certificate. Back up your boot image before flashing and report what breaks: https://github.com/WildKernels/GKI_KernelSU_SUSFS/issues")
     lines.append("")
-lines.append("> [!NOTE]")
-lines.append("> Built-in NoMount is now disabled in the kernel, use NoMount LKM! Module found here: [github.com/maxsteeel/nomount](https://github.com/maxsteeel/nomount)")
-lines.append("")
+if env("USE_NOMOUNT","true")=="true":
+    lines.append("> [!NOTE]")
+    lines.append("> NoMount is built into the kernel, no LKM needed. To mount modules with it, flash this kernel first, then install the `NoMount-Metamodule` zip from this release.")
+    lines.append("")
 lines.append("## Root")
 lines.append("")
 ksu_commit=env("KSU_COMMIT","")
@@ -148,7 +149,7 @@ lines.append("")
 lines.append("## Features")
 lines.append("")
 _kp_url="https://github.com/WildKernels/kernel_patches/commit/"
-_feat_commit={"NoMount (LKM)":("https://github.com/maxsteeel/nomount/commit/",nm),"Baseband Guard":(_kp_url,kp),"DroidSpaces-OSS":("https://github.com/ravindu644/Droidspaces-OSS/commit/",ds),"USB Arsenal":("https://github.com/ravindu644/USB-Arsenal/commit/",usba)}
+_feat_commit={"NoMount (built-in)":("https://github.com/maxsteeel/nomount/commit/",nm),"Baseband Guard":(_kp_url,kp),"DroidSpaces-OSS":("https://github.com/ravindu644/Droidspaces-OSS/commit/",ds),"USB Arsenal":("https://github.com/ravindu644/USB-Arsenal/commit/",usba)}
 for f in feats:
     _u,_c=_feat_commit.get(f,("",""))
     if _c and len(_c)==40: lines.append(f"- {f} [`{_c[:7]}`]({_u}{_c})")

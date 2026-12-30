@@ -1,5 +1,5 @@
 name: 'Setup NoMount'
-description: 'Integrate NoMount VFS hooks (pinned SHA or latest dev) and enable CONFIG_NOMOUNT'
+description: 'Build NoMount into the kernel (pinned SHA or latest dev) with CONFIG_NOMOUNT=y'
 
 inputs:
   commit:
@@ -61,10 +61,12 @@ runs:
           # fresh clone may no longer contain the pinned tree ("unable to
           # read tree"). Fetching by SHA works even for orphaned commits;
           # setup.sh then reuses the clone and its checkout succeeds.
+          # No --depth here: the driver reports its commit count as its version,
+          # and a shallow fetch would turn that into 1.
           if [ ! -d "$KERNEL_DIR/NoMount" ]; then
             git clone --no-checkout https://github.com/maxsteeel/nomount.git "$KERNEL_DIR/NoMount"
           fi
-          git -C "$KERNEL_DIR/NoMount" fetch --depth=1 origin "$requested_commit"
+          git -C "$KERNEL_DIR/NoMount" fetch origin "$requested_commit"
           git -C "$KERNEL_DIR/NoMount" checkout --detach --quiet "$requested_commit"
           (
             cd "$KERNEL_DIR"
